@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Professional Sign Up Page</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      // Initialize Supabase client
+      const { createClient } = supabase;
+      const SUPABASE_URL = 'https://jxlcchbvawbkmzfigqmd.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4bGNjaGJ2YXdia216ZmlncW1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg0ODA5OTgsImV4cCI6MjA3NDA1Njk5OH0.VBMshOHnWYkdSeDZ6asGwO2CaROp_tgQncQ-EWXF-ho';
+      const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const GoogleIcon = ({ className }) => {
+        return (
+          <svg
+            className={className}
+            viewBox="0 0 48 48"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill="#FFC107"
+              d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
+            ></path>
+            <path
+              fill="#FF3D00"
+              d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
+            ></path>
+            <path
+              fill="#4CAF50"
+              d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.222,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
+            ></path>
+            <path
+              fill="#1976D2"
+              d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C41.38,36.143,44,30.608,44,24C44,22.659,43.862,21.35,43.611,20.083z"
+            ></path>
+          </svg>
+        );
+      };
+
+      const Input = ({ id, label, type, placeholder, value, onChange }) => {
+        return (
+          <div>
+            <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+              {label}
+            </label>
+            <input
+              id={id}
+              name={id}
+              type={type}
+              required
+              placeholder={placeholder}
+              value={value}
+              onChange={onChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff6600] focus:border-transparent transition-shadow"
+            />
+          </div>
+        );
+      };
+
+      const SignUpForm = () => {
+        const [fullName, setFullName] = useState('');
+        const [email, setEmail] = useState('');
+        const [password, setPassword] = useState('');
+        const [confirmPassword, setConfirmPassword] = useState('');
+
+        const handleGoogleSignUp = async () => {
+          try {
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+              provider: 'google',
+              options: {
+                redirectTo: `${window.location.origin}/profile.html`,
+              },
+            });
+            if (error) {
+              throw error;
+            }
+          } catch (error) {
+            alert(error.message);
+          }
+        };
+
+        const handleSubmit = async (e) => {
+          e.preventDefault();
+
+          if (password !== confirmPassword) {
+            alert("Passwords do not match!");
+            return;
+          }
+
+          try {
+            const { error } = await supabaseClient.auth.signUp({
+              email: email,
+              password: password,
+              options: {
+                data: {
+                  full_name: fullName,
+                },
+                emailRedirectTo: `${window.location.origin}/login.html`,
+              },
+            });
+
+            if (error) {
+              throw error;
+            }
+
+            // On success, Supabase sends a confirmation email. 
+            // Redirect the user to a page that tells them to check their email.
+            window.location.href = "verify.html";
+
+          } catch (error) {
+            alert(error.message);
+          }
+        };
+
+        return (
+          <div className="bg-white p-8 sm:p-10 rounded-2xl shadow-lg w-full max-w-md">
+            <div className="text-center mb-8">
+              <h1 className="text-3xl font-bold text-gray-800">Create Account</h1>
+              <p className="text-gray-500 mt-2">Join us and start your journey.</p>
+            </div>
+
+            <div className="space-y-6">
+              <button
+                type="button"
+                onClick={handleGoogleSignUp}
+                className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-50 transition-colors duration-300"
+              >
+                <GoogleIcon className="h-6 w-6" />
+                <span>Sign Up with Google</span>
+              </button>
+
+              <div className="flex items-center">
+                <div className="flex-grow border-t border-gray-300"></div>
+                <span className="mx-4 text-sm font-medium text-gray-400">OR</span>
+                <div className="flex-grow border-t border-gray-300"></div>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <Input
+                  id="fullName"
+                  label="Full Name"
+                  type="text"
+                  placeholder="John Doe"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+                <Input
+                  id="email"
+                  label="Email Address"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <Input
+                  id="password"
+                  label="Password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <Input
+                  id="confirmPassword"
+                  label="Confirm Password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+
+                <button
+                  type="submit"
+                  className="w-full bg-[#ff6600] text-white font-bold py-3 px-4 rounded-lg hover:bg-[#e65c00] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff6600] transition-all duration-300 shadow-sm"
+                  >
+                  Sign Up
+                </button>
+              </form>
+            </div>
+
+            <div className="mt-8 text-center">
+              <p className="text-sm text-gray-600">
+                Already have an account?{' '}
+                <a href="#" className="font-medium text-[#ff6600] hover:underline"
+                  onClick={(e) => { e.preventDefault(); window.location.href = "login.html"; }}
+                  >
+                  Sign in
+                </a>
+              </p>
+            </div>
+          </div>
+        );
+      };
+
+      const App = () => {
+        return (
+          <div className="min-h-screen bg-[#ff6600] flex items-center justify-center p-4">
+            <SignUpForm />
+          </div>
+        );
+      };
+
+      const rootElement = document.getElementById('root');
+      const root = ReactDOM.createRoot(rootElement);
+      root.render(
+        <React.StrictMode>
+          <App />
+        </React.StrictMode>
+      );
+    </script>
+  </body>
+</html>
